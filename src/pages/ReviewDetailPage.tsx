@@ -122,6 +122,25 @@ export default function ReviewDetailPage() {
     }
   }, [id]);
 
+  const [exSaving, setExSaving] = useState(false);
+  const toggleExclude = async () => {
+    if (!review) return;
+    const r: any = review;
+    if (r.exclude_from_stats) {
+      if (!window.confirm('撤回「不計入考核」？\n撤回後這則負評會重新計入負評數、洗評論與改善書，洗評論任務會重新開啟。')) return;
+      setExSaving(true);
+      try { await reviewsApi.excludeFromStats(review.id, { exclude: false, by_name: '公關部' }); await loadReview(); }
+      catch (e: any) { alert(e?.response?.data?.message || '撤回失敗'); } finally { setExSaving(false); }
+      return;
+    }
+    const reason = window.prompt('不計入考核（非人員疏失）\n請填寫判定原因（會留存供日後查詢）：\n\n標記後：不算店務目標/服務評鑑負評數、不需洗評論、不需改善書；處理紀錄全部保留。', '經了解非門市人員疏失');
+    if (reason == null) return;
+    if (!reason.trim()) { alert('請填寫原因'); return; }
+    setExSaving(true);
+    try { await reviewsApi.excludeFromStats(review.id, { exclude: true, reason: reason.trim(), by_name: '公關部' }); await loadReview(); }
+    catch (e: any) { alert(e?.response?.data?.message || '標記失敗'); } finally { setExSaving(false); }
+  };
+
   const loadReview = async () => {
     try {
       const res = await reviewsApi.getById(id!);
@@ -335,6 +354,16 @@ export default function ReviewDetailPage() {
       </div>
 
       <div className="bg-white rounded-lg shadow p-6 space-y-6">
+        {(review as any).exclude_from_stats && (
+          <div className="rounded-lg border border-gray-300 bg-gray-50 px-4 py-3 text-sm text-gray-700">
+            <div className="font-semibold">⚖️ 不計入考核（非人員疏失）</div>
+            <div className="mt-1">原因：{(review as any).exclude_reason || '-'}</div>
+            <div className="text-xs text-gray-500 mt-1">
+              {(review as any).excluded_by || '公關部'} 於 {(review as any).excluded_at ? new Date((review as any).excluded_at).toLocaleString('zh-TW') : '-'} 判定。
+              不算店務目標／服務評鑑負評數，不需洗評論、改善書；處理紀錄全部保留。
+            </div>
+          </div>
+        )}
         {/* 基本資訊 */}
         <div className="grid grid-cols-2 gap-4">
           <div>
@@ -512,12 +541,22 @@ export default function ReviewDetailPage() {
             {canRespond && !showEmployeeResponseForm && (
               <button onClick={() => setShowEmployeeResponseForm(true)} className="px-4 py-2 text-white rounded hover:opacity-80 text-sm" style={{ backgroundColor: '#5b7fad' }}>👤 我要回覆</button>
             )}
-            {review.review_type === 'negative' && review.status !== 'closed' && (
+            {review.review_type === 'negative' && review.status !== 'closed' && !(review as any).exclude_from_stats && (
               <button onClick={() => setShowImprovementForm(v => !v)} className="px-4 py-2 text-white rounded hover:opacity-80 text-sm" style={{ backgroundColor: '#b45309' }}>📝 負評改善書</button>
             )}
-            {canTransfer && (
+            {canTransfer && !(review as any).exclude_from_stats && (
               <button onClick={openTransfer} className="px-4 py-2 text-white rounded hover:opacity-80 text-sm" style={{ backgroundColor: '#0f766e' }}>🔁 轉給同仁</button>
             )}
+          </div>
+        )}
+
+        {canManageReviews && review.review_type === 'negative' && (
+          <div className="flex justify-end">
+            <button onClick={toggleExclude} disabled={exSaving}
+              className="px-3 py-1.5 rounded text-sm border disabled:opacity-50"
+              style={(review as any).exclude_from_stats ? { borderColor: '#9ca3af', color: '#4b5563' } : { borderColor: '#6b7280', color: '#374151', backgroundColor: '#f9fafb' }}>
+              {exSaving ? '處理中…' : (review as any).exclude_from_stats ? '↩ 撤回不計入考核' : '⚖️ 不計入考核（非人員疏失）'}
+            </button>
           </div>
         )}
 

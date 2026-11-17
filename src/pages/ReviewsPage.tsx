@@ -175,6 +175,9 @@ const ReviewsPage: React.FC = () => {
                     <span className={`px-2 py-1 text-xs rounded ${getTypeColor(review.review_type)}`}>
                       {TYPE_LABELS[review.review_type] || review.review_type}
                     </span>
+                    {(review as any).exclude_from_stats && (
+                      <div className="mt-1"><span className="px-1.5 py-0.5 text-[10px] rounded bg-gray-200 text-gray-600" title={(review as any).exclude_reason || ''}>不計入考核</span></div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-gray-600">
                     {SOURCE_LABELS[review.source] || review.source}
@@ -193,6 +196,9 @@ const ReviewsPage: React.FC = () => {
                           )}
                           {review.wash_task.status === 'completed' && (
                             <span className="text-green-600 font-medium">✓ 完成</span>
+                          )}
+                          {review.wash_task.status === 'cancelled' && (
+                            <span className="text-gray-500 font-medium">已取消（不計入）</span>
                           )}
                           {review.wash_task.status === 'failed' && (
                             <span className="text-red-600 font-medium">✗ 失敗</span>

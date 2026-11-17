@@ -65,13 +65,17 @@ export interface Review {
   // 洗評論摘要（後端 search/findById 自動 join）
   wash_task?: WashTaskSummary | null;
   close_reason?: 'normal' | 'wash_failed' | 'wash_completed' | null;
+  exclude_from_stats?: boolean;
+  exclude_reason?: string | null;
+  excluded_by?: string | null;
+  excluded_at?: string | null;
 }
 
 export interface WashTaskSummary {
   id: string;
   required_count: number;
   deadline: string;
-  status: 'in_progress' | 'completed' | 'failed';
+  status: 'in_progress' | 'completed' | 'failed' | 'cancelled';
   approved_count: number;
   pending_review_count: number;
   has_pending_review: boolean;
@@ -83,7 +87,7 @@ export interface WashTask {
   review_id: string;
   required_count: number;
   deadline: string;
-  status: 'in_progress' | 'completed' | 'failed';
+  status: 'in_progress' | 'completed' | 'failed' | 'cancelled';
   completed_at?: string | null;
   created_by?: string | null;
   created_at: string;

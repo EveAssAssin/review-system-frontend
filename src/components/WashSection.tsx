@@ -77,7 +77,7 @@ const WashSection: React.FC<WashSectionProps> = ({
     if (!onWashFailedExposed) return;
     const canFailed =
       !!task &&
-      task.status !== 'completed' &&
+      task.status !== 'completed' && task.status !== 'cancelled' &&
       (task.status === 'failed' || new Date(task.deadline).getTime() < Date.now());
     onWashFailedExposed(canFailed);
   }, [task, tick, onWashFailedExposed]);
@@ -237,6 +237,18 @@ const WashSection: React.FC<WashSectionProps> = ({
             </div>
           </div>
         )}
+      </div>
+    );
+  }
+
+  // 不計入考核 → 洗評論已取消（照片保留，不再倒數）
+  if (task.status === 'cancelled') {
+    return (
+      <div className="border-t pt-4">
+        <div className="text-sm font-semibold flex items-center gap-2 text-gray-500">
+          🧹 洗評論 <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">已取消（不計入考核）</span>
+        </div>
+        <div className="text-xs text-gray-500 mt-1">此負評經公關部判定非人員疏失，不需要洗評論。已上傳 {approvedCount} 張保留供查詢。</div>
       </div>
     );
   }
