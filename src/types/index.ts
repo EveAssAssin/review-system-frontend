@@ -439,6 +439,7 @@ export interface ReviewScreenshot {
   status: ReviewScreenshotStatus;
   reject_reason?: string | null;
   warnings?: Array<{ type: string; message: string; [key: string]: any }> | null;
+  google_check?: { status: 'found' | 'not_found'; checked_at?: string; publish_time?: string; google_name?: string; tries?: number; [key: string]: any } | null;
   duplicate_of?: string | null;
   reviewed_by?: string | null;
   reviewed_at?: string | null;

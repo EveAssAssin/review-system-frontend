@@ -595,6 +595,13 @@ const ScreenshotRow: React.FC<{
           {row.content && (
             <div className="text-xs text-gray-600 mt-1 line-clamp-2">{row.content}</div>
           )}
+          {row.google_check && (
+            <div className={`text-xs mt-1 font-medium ${row.google_check.status === 'found' ? 'text-green-700' : 'text-red-600'}`}>
+              {row.google_check.status === 'found'
+                ? `✅ Google 上查得到${row.google_check.publish_time ? '（' + new Date(row.google_check.publish_time).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' }) + ' 留言）' : ''}`
+                : `❌ Google 上查不到，不列入計算（已查 ${row.google_check.tries || 1} 次，3 天內每小時自動重查）`}
+            </div>
+          )}
           {row.status === 'rejected' && row.reject_reason && (
             <div className="text-xs text-red-600 mt-1">{row.reject_reason}</div>
           )}
