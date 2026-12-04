@@ -5,6 +5,8 @@ import { googlePlacesApi } from '../services/api';
 
 type StoreRow = { id: string; name: string; google_name?: string; rating?: number; total_reviews?: number; months: Record<string, number[]> };
 
+// 愛民眼鏡門市（十甲、北屯、大墩、高應大、後甲）另外分組
+const isAimin = (s: StoreRow) => /愛民/.test(s.name) || /愛民/.test(s.google_name || '');
 const ymNow = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
 const addMonths = (ym: string, n: number) => { const [y, m] = ym.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); return d.toISOString().slice(0, 7); };
 const monthsBetween = (a: string, b: string) => { const out: string[] = []; let x = a; while (x <= b && out.length < 36) { out.push(x); x = addMonths(x, 1); } return out; };
@@ -31,7 +33,6 @@ export default function GoogleReviewStatsPage() {
     .sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant')), [data, filter]);
   const cell = (s: StoreRow, m: string) => { const c = s.months[m]; if (!c) return 0; return mode === 'five' ? c[5] : c[0]; };
   const sumRow = (s: StoreRow) => months.reduce((a, m) => a + cell(s, m), 0);
-  const sumCol = (m: string) => rows.reduce((a, s) => a + cell(s, m), 0);
 
   return (
     <div className="max-w-6xl">
@@ -49,10 +50,13 @@ export default function GoogleReviewStatsPage() {
         <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="搜尋門市" className="border rounded px-2 py-1 flex-1 min-w-[140px]" />
       </div>
       <div className="bg-amber-50 border border-amber-200 rounded p-3 mb-4 text-xs text-amber-900 leading-relaxed">
-        資料從 {data?.tracking_since ? new Date(data.tracking_since).toLocaleDateString('zh-TW') : '—'} 開始累積（系統每天 5 次抓 Google 最新評論並保存）。在這之前的月份會偏少，等 Google 商家 API 核准後會補齊完整歷史。
+        2026/11/1～12/4 的評論已從 Google 地圖完整補抓；之後系統每天 5 次抓 Google 最新評論並保存。2026/10 以前的月份只有零星資料，等 Google 商家 API 核准後會補齊完整歷史。
         滑鼠移到數字上可以看各星等。
       </div>
       {err && <div className="text-red-600 text-sm mb-3">{err}</div>}
+      {[{ title: 'LOHAS 樂活眼鏡', list: rows.filter((s) => !isAimin(s)) }, { title: '愛民眼鏡', list: rows.filter(isAimin) }].filter((g) => g.list.length).map((g) => (
+      <div key={g.title} className="mb-6">
+      <h2 className="text-lg font-bold text-gray-800 mb-2">{g.title}<span className="text-sm font-normal text-gray-500 ml-2">{g.list.length} 家</span></h2>
       <div className="bg-white rounded-lg shadow overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
@@ -64,7 +68,7 @@ export default function GoogleReviewStatsPage() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((s) => (
+            {g.list.map((s) => (
               <tr key={s.id} className="border-t">
                 <td className="px-3 py-2 whitespace-nowrap"><div className="font-medium text-gray-900">{s.name}</div>{s.google_name && <div className="text-xs text-gray-400">{s.google_name}</div>}</td>
                 {months.map((m) => { const c = s.months[m]; const v = cell(s, m);
@@ -78,13 +82,15 @@ export default function GoogleReviewStatsPage() {
             ))}
             <tr className="border-t bg-gray-50 font-bold">
               <td className="px-3 py-2">合計</td>
-              {months.map((m) => <td key={m} className="text-right px-3 py-2">{sumCol(m)}</td>)}
-              <td className="text-right px-3 py-2">{rows.reduce((a, s) => a + sumRow(s), 0)}</td>
+              {months.map((m) => <td key={m} className="text-right px-3 py-2">{g.list.reduce((a, s) => a + cell(s, m), 0)}</td>)}
+              <td className="text-right px-3 py-2">{g.list.reduce((a, s) => a + sumRow(s), 0)}</td>
               <td />
             </tr>
           </tbody>
         </table>
       </div>
+      </div>
+      ))}
     </div>
   );
 }
