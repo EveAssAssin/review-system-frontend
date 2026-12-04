@@ -599,7 +599,9 @@ const ScreenshotRow: React.FC<{
             <div className={`text-xs mt-1 font-medium ${row.google_check.status === 'found' ? 'text-green-700' : 'text-red-600'}`}>
               {row.google_check.status === 'found'
                 ? `✅ Google 上查得到${row.google_check.publish_time ? '（' + new Date(row.google_check.publish_time).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' }) + ' 留言）' : ''}`
-                : `❌ Google 上查不到，不列入計算（已查 ${row.google_check.tries || 1} 次，3 天內每小時自動重查）`}
+                : row.google_check.status === 'duplicate'
+                  ? `❌ 這則 Google 評論（${row.google_check.google_name || ''}）已被其他截圖用過，不重複計算`
+                  : `❌ Google 上查不到，不列入計算（已查 ${row.google_check.tries || 1} 次，3 天內每小時自動重查）`}
             </div>
           )}
           {row.status === 'rejected' && row.reject_reason && (
