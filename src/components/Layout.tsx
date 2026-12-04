@@ -53,6 +53,7 @@ export default function Layout() {
         { path: '/service-evaluations', label: '服務評鑑', show: canManageReviews, icon: '🏅' },
         { path: '/anomaly-report', label: '反造假異常報表', show: canManageReviews, icon: '🕵️' },
         { path: '/screenshot-appeals', label: '截圖申訴審核', show: canManageReviews, icon: '🙋' },
+        { path: '/google-review-stats', label: 'Google 評論每月統計', show: canManageReviews, icon: '⭐' },
         { path: '/google-places', label: 'Google 對照設定', show: canManageReviews, icon: '🌐' },
         { path: '/google-alerts', label: 'Google 負評告警', show: canManageReviews, icon: '🚨' },
       ],

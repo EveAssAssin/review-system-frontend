@@ -29,6 +29,7 @@ import ServiceEvaluationPage from './pages/ServiceEvaluationPage';
 import MyServiceEvaluationPage from './pages/MyServiceEvaluationPage';
 import AnomalyReportPage from './pages/AnomalyReportPage';
 import GooglePlacesPage from './pages/GooglePlacesPage';
+import GoogleReviewStatsPage from './pages/GoogleReviewStatsPage';
 import GoogleAlertsPage from './pages/GoogleAlertsPage';
 import ScreenshotAppealsPage from './pages/ScreenshotAppealsPage';
 import InterviewItemsPage from './pages/InterviewItemsPage';
@@ -195,6 +196,14 @@ function AppRoutes() {
             element={
               <ProtectedRoute requirePrAdmin>
                 <AnomalyReportPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/google-review-stats"
+            element={
+              <ProtectedRoute requirePrAdmin>
+                <GoogleReviewStatsPage />
               </ProtectedRoute>
             }
           />
