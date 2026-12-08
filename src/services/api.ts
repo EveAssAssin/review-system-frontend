@@ -467,6 +467,7 @@ export const settingsApi = {
 export const googlePlacesApi = {
   listStores: () => api.get('/google-places/stores'),
   reviewStats: (from: string, to: string) => api.get('/google-places/review-stats', { params: { from, to } }),
+  editWatch: () => api.get('/google-places/edit-watch'),
   search: (q: string) => api.get('/google-places/search', { params: { q } }),
   setPlaceId: (storeId: string, placeId: string) =>
     api.post(`/google-places/stores/${storeId}/place-id`, { place_id: placeId }),

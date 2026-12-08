@@ -11,6 +11,30 @@ const ymNow = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
 const addMonths = (ym: string, n: number) => { const [y, m] = ym.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); return d.toISOString().slice(0, 7); };
 const monthsBetween = (a: string, b: string) => { const out: string[] = []; let x = a; while (x <= b && out.length < 36) { out.push(x); x = addMonths(x, 1); } return out; };
 
+// 每月都在改評論的帳號（Louis 2026-12-08：改過的舊評論算當月，但同一帳號每個月都改要列警示）
+function EditWatch() {
+  const [rows, setRows] = useState<any[] | null>(null);
+  useEffect(() => { googlePlacesApi.editWatch().then((r: any) => setRows(r.data || [])).catch(() => setRows([])); }, []);
+  if (!rows) return null;
+  return (
+    <div className="bg-white rounded-lg shadow p-3 mb-6">
+      <h2 className="text-lg font-bold text-red-700 mb-1">⚠️ 每月都在改評論的帳號<span className="text-sm font-normal text-gray-500 ml-2">{rows.length} 個</span></h2>
+      <div className="text-xs text-gray-500 mb-2">同一則 Google 評論在 2 個以上不同月份被編輯過，或被截圖算分過 2 個以上不同月份。編輯紀錄從 2026/12/8 起累積。</div>
+      {rows.length === 0 ? <div className="text-sm text-gray-400">目前沒有</div> : (
+        <table className="min-w-full text-sm">
+          <thead><tr className="bg-gray-50 text-gray-600"><th className="text-left px-2 py-1">評論帳號</th><th className="text-left px-2 py-1">門市</th><th className="text-left px-2 py-1">編輯過的月份</th><th className="text-left px-2 py-1">被算分的月份／上傳人</th></tr></thead>
+          <tbody>{rows.map((r) => (
+            <tr key={r.review_key} className="border-t align-top">
+              <td className="px-2 py-1 font-medium">{r.reviewer_name || '—'}</td>
+              <td className="px-2 py-1">{r.store || '—'}</td>
+              <td className="px-2 py-1">{(r.edit_months || []).join('、') || '—'}</td>
+              <td className="px-2 py-1">{(r.uploads || []).map((u: any) => `${u.year_month} ${u.employee || ''}`).join('；') || '—'}</td>
+            </tr>))}</tbody>
+        </table>)}
+    </div>
+  );
+}
+
 export default function GoogleReviewStatsPage() {
   const [from, setFrom] = useState(addMonths(ymNow(), -2));
   const [to, setTo] = useState(ymNow());
@@ -54,6 +78,7 @@ export default function GoogleReviewStatsPage() {
         滑鼠移到數字上可以看各星等。
       </div>
       {err && <div className="text-red-600 text-sm mb-3">{err}</div>}
+      <EditWatch />
       {[{ title: 'LOHAS 樂活眼鏡', list: rows.filter((s) => !isAimin(s)) }, { title: '愛民眼鏡', list: rows.filter(isAimin) }].filter((g) => g.list.length).map((g) => (
       <div key={g.title} className="mb-6">
       <h2 className="text-lg font-bold text-gray-800 mb-2">{g.title}<span className="text-sm font-normal text-gray-500 ml-2">{g.list.length} 家</span></h2>
