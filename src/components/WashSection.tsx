@@ -36,6 +36,7 @@ const WashSection: React.FC<WashSectionProps> = ({
   onWashFailedExposed,
 }) => {
   const [task, setTask] = useState<WashTask | null>(null);
+  const [bigImg, setBigImg] = useState<string | null>(null);   // 點圖看大圖（2026-12-11 Louis）
   const [uploads, setUploads] = useState<WashUpload[]>([]);
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0); // 強制重繪倒數
@@ -259,6 +260,7 @@ const WashSection: React.FC<WashSectionProps> = ({
   const headerColor = isCompleted ? '#16a34a' : isFailed ? '#dc2626' : '#8b6f4e';
 
   return (
+    <>
     <div className="border-t pt-4">
       <div className="flex items-center justify-between mb-3">
         <div className="text-sm font-semibold flex items-center gap-2" style={{ color: headerColor }}>
@@ -330,7 +332,7 @@ const WashSection: React.FC<WashSectionProps> = ({
               {/* 圖片 / 預設 */}
               <div className="aspect-square bg-gray-50 flex items-center justify-center text-3xl text-gray-300 relative">
                 {slot.image_url ? (
-                  <img src={slot.image_url} alt={`slot-${slot.slot_index}`} className="w-full h-full object-cover" />
+                  <img src={slot.image_url} alt={`slot-${slot.slot_index}`} className="w-full h-full object-cover cursor-zoom-in" onClick={() => setBigImg(slot.image_url || null)} title="點一下看大圖" />
                 ) : (
                   <span>＋</span>
                 )}
@@ -451,6 +453,14 @@ const WashSection: React.FC<WashSectionProps> = ({
         </div>
       )}
     </div>
+      {bigImg && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.85)' }} onClick={() => setBigImg(null)}>
+          <img src={bigImg} alt="大圖" className="max-w-full max-h-full object-contain" />
+          <a href={bigImg} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="absolute top-3 left-3 text-white text-sm underline">另開原圖</a>
+          <button className="absolute top-3 right-3 text-white text-2xl" onClick={() => setBigImg(null)}>✕</button>
+        </div>
+      )}
+    </>
   );
 };
 
