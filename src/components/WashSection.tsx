@@ -403,6 +403,15 @@ const WashSection: React.FC<WashSectionProps> = ({
                     </button>
                   </div>
                 )}
+                {/* 已合格也可以退回重傳（2026-12-23 Louis） */}
+                {isPrAdmin && isApproved && !reviewClosed && (
+                  <button
+                    disabled={busy}
+                    onClick={() => { setShowRejectModal(slot.slot_index); setRejectReason(''); }}
+                    className="w-full py-1 text-xs border border-red-400 text-red-500 rounded disabled:opacity-50">
+                    退回重傳
+                  </button>
+                )}
               </div>
             </div>
           );
