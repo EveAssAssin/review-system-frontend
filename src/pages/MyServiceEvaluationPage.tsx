@@ -619,6 +619,10 @@ const ScreenshotRow: React.FC<{
           {row.collision_context && (
             <CollisionCard row={row} />
           )}
+          {/* 2026-12-29 Louis：Google 查不到等其他退回也能申訴（新帳號的評論常只在商家後台看得到） */}
+          {!row.collision_context && row.status === 'rejected' && !isLocked && (
+            <SimpleAppeal row={row} />
+          )}
         </div>
         <div className="flex flex-col gap-1">
           {row.status === 'awaiting_pick' && !isLocked && (
@@ -808,6 +812,39 @@ const CollisionCard: React.FC<{ row: ReviewScreenshot }> = ({ row }) => {
                 style={{ backgroundColor: '#5b7fad' }}
               >{submitting ? '送出中...' : '送出申訴'}</button>
             </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const SimpleAppeal: React.FC<{ row: ReviewScreenshot }> = ({ row }) => {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const st = (row as any).appeal_status;
+  if (st === 'pending') return <div className="mt-2 rounded bg-blue-50 border border-blue-200 px-2 py-1.5 text-xs text-blue-700">🙋 申訴中，等待公關部審核{(row as any).appeal_reason ? `（你的理由：${(row as any).appeal_reason}）` : ''}</div>;
+  if (st === 'approved') return <div className="mt-2 rounded bg-green-50 border border-green-200 px-2 py-1.5 text-xs text-green-700">✅ 申訴通過</div>;
+  const submit = async () => {
+    if (!reason.trim()) return;
+    setBusy(true);
+    try { await reviewScreenshotsApi.submitAppeal(row.id, reason.trim()); window.alert('申訴已送出，公關部審核後會有通知。'); window.location.reload(); }
+    catch (e: any) { window.alert(e?.response?.data?.message || '送出失敗'); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="mt-2">
+      {st === 'denied' && <div className="text-xs text-gray-600 mb-1">❌ 申訴被駁回{(row as any).appeal_handled_note ? `：${(row as any).appeal_handled_note}` : ''}</div>}
+      {!open ? (
+        <button type="button" onClick={() => setOpen(true)} className="text-xs px-3 py-1 rounded text-white" style={{ backgroundColor: '#5b7fad' }}>🙋 {st === 'denied' ? '再次申訴' : '我要申訴'}</button>
+      ) : (
+        <div className="rounded border p-2 bg-white">
+          <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={1000} className="w-full px-2 py-1 border rounded text-xs"
+            placeholder="例：客人確實有留這則評論，我們在 Google 商家頁面看得到（新帳號的評論公開頁可能看不到）" />
+          <div className="flex justify-end gap-2 mt-1">
+            <button type="button" onClick={() => setOpen(false)} className="text-xs px-3 py-1 border rounded">取消</button>
+            <button type="button" onClick={submit} disabled={!reason.trim() || busy} className="text-xs px-3 py-1 rounded text-white disabled:opacity-50" style={{ backgroundColor: '#5b7fad' }}>{busy ? '送出中...' : '送出申訴'}</button>
           </div>
         </div>
       )}
