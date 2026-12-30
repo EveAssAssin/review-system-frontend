@@ -401,6 +401,7 @@ export default function NewReviewPage() {
           >
             <option value="google_map">Google MAP</option>
             <option value="facebook">Facebook</option>
+            <option value="instagram">Instagram</option>
             <option value="phone">電話客服</option>
             <option value="app">APP 客服</option>
             <option value="line">LINE</option>

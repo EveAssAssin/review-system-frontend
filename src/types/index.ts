@@ -187,6 +187,7 @@ export interface Manager {
 export const SOURCE_LABELS: Record<string, string> = {
   google_map: 'Google MAP',
   facebook: 'Facebook',
+  instagram: 'Instagram',
   phone: '電話客服',
   app: 'APP 客服',
   line: 'LINE',
