@@ -61,7 +61,6 @@ export default function NewReviewPage() {
     urgency: 'normal',
     event_date: new Date().toISOString().split('T')[0],
     content: '',
-    customer_name: '',
     immediate_response: '',
     initial_pr_message: '',
     requires_response: true,
@@ -220,7 +219,6 @@ export default function NewReviewPage() {
         review_type: form.review_type,
         urgency: form.urgency,
         content: form.content,
-        customer_name: (form as any).customer_name?.trim() || undefined,
         immediate_response: form.immediate_response || undefined,
         initial_pr_message: form.initial_pr_message?.trim() || undefined,
         initial_pr_message_sender: form.initial_pr_message?.trim()
@@ -456,18 +454,6 @@ export default function NewReviewPage() {
             type="date"
             value={form.event_date}
             onChange={(e) => setForm({ ...form, event_date: e.target.value })}
-            className="w-full px-3 py-2 border rounded"
-          />
-        </div>
-
-        {/* 投訴客人（2026-12-30） */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">投訴客人</label>
-          <input
-            type="text"
-            value={(form as any).customer_name || ''}
-            onChange={(e) => setForm({ ...form, customer_name: e.target.value } as any)}
-            placeholder="客人姓名或 Google／FB 顯示名稱"
             className="w-full px-3 py-2 border rounded"
           />
         </div>

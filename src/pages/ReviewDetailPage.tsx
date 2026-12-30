@@ -431,7 +431,6 @@ export default function ReviewDetailPage() {
         {/* 評價內容 */}
         {review.content && (
           <div className="border-t pt-4">
-            <div className="text-gray-500 text-sm mb-1">投訴客人：<span className="font-medium text-gray-800">{review.customer_name || '未填寫'}</span></div>
             <div className="text-gray-500 text-sm mb-1">評價內容</div>
             <div className="bg-gray-50 p-3 rounded whitespace-pre-wrap">{review.content}</div>
           </div>
