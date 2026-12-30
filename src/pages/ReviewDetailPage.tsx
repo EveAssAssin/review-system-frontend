@@ -27,6 +27,7 @@ interface Review {
   employee_responded_at?: string;
   reviewer_response?: string;
   reviewer_name?: string;
+  customer_name?: string | null;
   reviewer_responded_at?: string;
   close_note?: string;
   improvement_note?: string;
@@ -430,6 +431,7 @@ export default function ReviewDetailPage() {
         {/* 評價內容 */}
         {review.content && (
           <div className="border-t pt-4">
+            <div className="text-gray-500 text-sm mb-1">投訴客人：<span className="font-medium text-gray-800">{review.customer_name || '未填寫'}</span></div>
             <div className="text-gray-500 text-sm mb-1">評價內容</div>
             <div className="bg-gray-50 p-3 rounded whitespace-pre-wrap">{review.content}</div>
           </div>
@@ -492,10 +494,27 @@ export default function ReviewDetailPage() {
           </div>
         )}
 
-        {/* 評價附件 */}
-        {reviewAttachments.length > 0 && (
+        {/* 評價附件（截圖）— 公關可在這裡補上傳（2026-12-30） */}
+        {(reviewAttachments.length > 0 || canManageReviews) && (
           <div className="border-t pt-4">
-            <div className="text-gray-500 text-sm mb-2">評價附件</div>
+            <div className="text-gray-500 text-sm mb-2 flex items-center gap-3">
+              <span>評價截圖／附件</span>
+              {canManageReviews && (
+                <label className="px-3 py-1 text-xs bg-[#8b6f4e] hover:bg-[#7a6040] text-white rounded cursor-pointer">
+                  ＋ 上傳截圖
+                  <input type="file" accept="image/*,video/*" multiple className="hidden" onChange={async (e) => {
+                    const files = Array.from(e.target.files || []);
+                    e.target.value = '';
+                    if (!files.length || !review) return;
+                    try {
+                      const r = await uploadsApi.uploadForReview(review.id, files);
+                      setAttachments(prev => [...prev, ...(r.data || [])]);
+                    } catch { alert('上傳失敗，請再試一次'); }
+                  }} />
+                </label>
+              )}
+            </div>
+            {reviewAttachments.length === 0 && <div className="text-xs text-gray-400">還沒有截圖</div>}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               {reviewAttachments.map((att) => (
                 <div key={att.id} className="relative group">
