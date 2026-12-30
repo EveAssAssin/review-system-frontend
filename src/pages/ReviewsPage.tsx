@@ -25,6 +25,7 @@ const ReviewsPage: React.FC = () => {
     return () => clearInterval(t);
   }, []);
   const [loading, setLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(false);   // 一次讀 100 筆，超過按「載入更多」（2026-12-30）
   const [filters, setFilters] = useState({
     review_type: '',
     status: '',
@@ -42,10 +43,10 @@ const ReviewsPage: React.FC = () => {
     }
   };
 
-  const fetchReviews = async () => {
-    setLoading(true);
+  const fetchReviews = async (append = false) => {
+    if (!append) setLoading(true);
     try {
-      const params: any = { limit: 100 };
+      const params: any = { limit: 100, offset: append ? reviews.length : 0, start_date: '2026-10-31T16:00:00.000Z' };
       if (filters.review_type) params.review_type = filters.review_type;
       if (filters.status) params.status = filters.status;
       if (filters.source) params.source = filters.source;
@@ -53,7 +54,9 @@ const ReviewsPage: React.FC = () => {
       const res = await reviewsApi.search(params);
       // 只顯示 2026-11-01（台北）之後建立的評價；之前的由前任公關處理並已結案（Louis 2026-11-10）
       const SINCE = new Date('2026-11-01T00:00:00+08:00').getTime();
-      setReviews((res.data.data || []).filter((r: any) => new Date(r.created_at).getTime() >= SINCE));
+      const rows = (res.data.data || []).filter((r: any) => new Date(r.created_at).getTime() >= SINCE);
+      setHasMore((res.data.data || []).length === 100);
+      setReviews(prev => append ? [...prev, ...rows.filter((r: any) => !prev.some(p => p.id === r.id))] : rows);
     } catch (error) {
       console.error('Failed to fetch reviews:', error);
     } finally {
@@ -239,6 +242,11 @@ const ReviewsPage: React.FC = () => {
               ))}
             </tbody>
           </table>
+        )}
+        {!loading && hasMore && (
+          <div style={{ textAlign: 'center', padding: 16 }}>
+            <button onClick={() => fetchReviews(true)} className="px-4 py-2 bg-[#8b6f4e] hover:bg-[#7a6040] text-white rounded">載入更多</button>
+          </div>
         )}
       </div>
     </div>
